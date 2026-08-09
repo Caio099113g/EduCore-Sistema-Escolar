@@ -1,0 +1,1 @@
+# EduCore-Sistema-Escolar
