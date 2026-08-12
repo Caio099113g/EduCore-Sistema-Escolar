@@ -1,8 +1,8 @@
-# EduCore-Sistema-Escolar
+# Nexo Escolar-Sistema-Escolar
 
-EduCore - Sistema de Gestão Escolar
+Nexo Escolar - Sistema de Gestão Escolar
 
-1) O EduCore é uma plataforma web completa para gestão escolar, permitindo a administração de usuários (Alunos, Professores, Responsáveis), lançamento de notas/faltas e controle financeiro.
+1) O Nexo Escolar é uma plataforma web completa para gestão escolar, permitindo a administração de usuários (Alunos, Professores, Responsáveis), lançamento de notas/faltas e controle financeiro.
 
 ---
 
@@ -17,10 +17,10 @@ EduCore - Sistema de Gestão Escolar
 
 3) Tecnologias Utilizadas
 
-- Frontend:** HTML5, CSS3 (com Flexbox e Variáveis CSS), JavaScript ES6+ (Módulos)
+- Frontend: HTML5, CSS3 (com Flexbox e Variáveis CSS), JavaScript ES6+ (Módulos)
 - Backend & Database: Firebase Auth & Firebase Firestore
 - Estilização e Responsividade: Google Fonts (Montserrat), Design Moderno com suporte CSS Grid/Flexbox
-- Testes Unitários: Foram pedidos 5 e aqui na EduCore, voce vai encontrar todos eles.
+- Testes Unitários: Foram pedidos 5 e aqui na Nexo Escolar, voce vai encontrar todos eles.
 
 ---
 
