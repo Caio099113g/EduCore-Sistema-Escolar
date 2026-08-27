@@ -9,6 +9,7 @@ import {
   deleteDoc,
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
+//ususarios
 const formUsuario = document.getElementById("form-usuario");
 
 const listaUsuarios = document.getElementById("lista-usuarios");
@@ -22,8 +23,7 @@ const emailUsuario = document.getElementById("email-usuario");
 const mensagemUsuario = document.getElementById("mensagem-usuario");
 
 let usuarioEditando = null;
-
-//salvar usuario
+// cadastrar e editar usuario
 formUsuario.addEventListener("submit", async function (evento) {
   evento.preventDefault();
 
@@ -33,19 +33,84 @@ formUsuario.addEventListener("submit", async function (evento) {
 
   const email = emailUsuario.value.trim();
 
+  mensagemUsuario.textContent = "";
+  // validar nome
   if (nome === "") {
     mensagemUsuario.textContent = "Digite o nome do usuário.";
 
     return;
   }
 
+  if (nome.length < 3) {
+    mensagemUsuario.textContent = "O nome deve ter pelo menos 3 caracteres.";
+
+    return;
+  }
+
+  if (nome.length > 60) {
+    mensagemUsuario.textContent = "O nome não pode ter mais de 60 caracteres.";
+
+    return;
+  }
+  // Impede nome composto apenas por números
+  if (/^\d+$/.test(nome)) {
+    mensagemUsuario.textContent = "O nome não pode conter somente números.";
+
+    return;
+  }
+  // validacao do tipo de usuario
   if (tipo === "") {
     mensagemUsuario.textContent = "Selecione o tipo do usuário.";
 
     return;
   }
+  // validacao do email
+  if (email === "") {
+    mensagemUsuario.textContent = "Digite o e-mail.";
+
+    return;
+  }
+
+  if (email.length > 100) {
+    mensagemUsuario.textContent =
+      "O e-mail não pode ter mais de 100 caracteres.";
+
+    return;
+  }
+
+  const formatoEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!formatoEmail.test(email)) {
+    mensagemUsuario.textContent = "Digite um e-mail válido.";
+
+    return;
+  }
 
   try {
+    // verificar se o email existe
+    const usuariosBanco = await getDocs(collection(db, "usuarios"));
+
+    let emailExiste = false;
+
+    usuariosBanco.forEach(function (documento) {
+      const usuario = documento.data();
+
+      if (
+        usuario.email &&
+        usuario.email.toLowerCase() === email.toLowerCase() &&
+        documento.id !== usuarioEditando
+      ) {
+        emailExiste = true;
+      }
+    });
+
+    if (emailExiste) {
+      mensagemUsuario.textContent =
+        "Já existe um usuário cadastrado com este e-mail.";
+
+      return;
+    }
+    //novo usuario
     if (usuarioEditando === null) {
       await addDoc(collection(db, "usuarios"), {
         nome: nome,
@@ -54,7 +119,9 @@ formUsuario.addEventListener("submit", async function (evento) {
       });
 
       mensagemUsuario.textContent = "Usuário salvo com sucesso.";
-    } else {
+    }
+    // editar usuario
+    else {
       const usuarioRef = doc(db, "usuarios", usuarioEditando);
 
       await updateDoc(usuarioRef, {
@@ -63,7 +130,7 @@ formUsuario.addEventListener("submit", async function (evento) {
         email: email,
       });
 
-      mensagemUsuario.textContent = "Usuário atualizado.";
+      mensagemUsuario.textContent = "Usuário atualizado com sucesso.";
 
       usuarioEditando = null;
     }
@@ -77,7 +144,7 @@ formUsuario.addEventListener("submit", async function (evento) {
     mensagemUsuario.textContent = "Erro ao salvar usuário.";
   }
 });
-// lista de usuorios
+//lista usuarios
 async function carregarUsuarios() {
   try {
     listaUsuarios.innerHTML = "";
@@ -91,9 +158,7 @@ async function carregarUsuarios() {
 
       linha.innerHTML = `
                 <td>${usuario.nome}</td>
-
                 <td>${usuario.tipo}</td>
-
                 <td>${usuario.email}</td>
 
                 <td>
@@ -145,7 +210,7 @@ function configurarBotoes() {
 
   botoesExcluir.forEach(function (botao) {
     botao.addEventListener("click", async function () {
-      const confirmar = confirm("Deseja excluir este usuário?");
+      const confirmar = confirm("Deseja realmente excluir este usuário?");
 
       if (!confirmar) {
         return;
@@ -153,6 +218,8 @@ function configurarBotoes() {
 
       try {
         await deleteDoc(doc(db, "usuarios", botao.dataset.id));
+
+        mensagemUsuario.textContent = "Usuário excluído com sucesso.";
 
         carregarUsuarios();
       } catch (erro) {
@@ -163,8 +230,7 @@ function configurarBotoes() {
     });
   });
 }
-carregarUsuarios();
-// faltas e notas
+//notas e faltas
 const formNotas = document.getElementById("form-notas");
 
 const alunoSelect = document.getElementById("aluno-select");
@@ -190,8 +256,33 @@ formNotas.addEventListener("submit", async function (evento) {
 
   const faltas = Number(faltasInput.value);
 
+  // validar aluno
+  if (alunoId === "") {
+    alert("Selecione um aluno.");
+
+    return;
+  }
+  // validar disciplina
+  if (disciplina === "") {
+    alert("Selecione uma disciplina.");
+
+    return;
+  }
+  //validar nota
+  if (notaInput.value === "" || isNaN(nota)) {
+    alert("Digite uma nota válida.");
+
+    return;
+  }
+
   if (nota < 0 || nota > 10) {
     alert("A nota deve estar entre 0 e 10.");
+
+    return;
+  }
+  // validar faltas
+  if (faltasInput.value === "" || isNaN(faltas)) {
+    alert("Digite o número de faltas.");
 
     return;
   }
@@ -202,7 +293,33 @@ formNotas.addEventListener("submit", async function (evento) {
     return;
   }
 
+  if (!Number.isInteger(faltas)) {
+    alert("O número de faltas deve ser um número inteiro.");
+
+    return;
+  }
+
   try {
+    // verificar se ja existe nota
+
+    const notasBanco = await getDocs(collection(db, "notas"));
+
+    let notaExiste = false;
+
+    notasBanco.forEach(function (documento) {
+      const registro = documento.data();
+
+      if (registro.alunoId === alunoId && registro.disciplina === disciplina) {
+        notaExiste = true;
+      }
+    });
+
+    if (notaExiste) {
+      alert("Este aluno já possui uma nota cadastrada nesta disciplina.");
+
+      return;
+    }
+
     await addDoc(collection(db, "notas"), {
       alunoId: alunoId,
       aluno: aluno,
@@ -222,6 +339,7 @@ formNotas.addEventListener("submit", async function (evento) {
     alert("Erro ao registrar nota.");
   }
 });
+
 // listar notas
 async function carregarNotas() {
   try {
@@ -241,15 +359,10 @@ async function carregarNotas() {
       const linha = document.createElement("tr");
 
       linha.innerHTML = `
-
                 <td>${registro.disciplina}</td>
-
                 <td>${registro.nota}</td>
-
                 <td>${registro.faltas}</td>
-
                 <td>${situacao}</td>
-
             `;
 
       listaNotas.appendChild(linha);
@@ -258,8 +371,7 @@ async function carregarNotas() {
     console.error(erro);
   }
 }
-carregarNotas();
-// fianceiros
+//financeiro
 const formFinanceiro = document.getElementById("form-financeiro");
 
 const alunoFinanceiro = document.getElementById("aluno-financeiro");
@@ -284,6 +396,28 @@ formFinanceiro.addEventListener("submit", async function (evento) {
   const valor = Number(valorInput.value);
 
   const vencimento = vencimentoInput.value;
+  // validar aluno
+  if (alunoId === "") {
+    alert("Selecione um aluno.");
+
+    return;
+  }
+
+  // valida mes
+
+  if (mes === "") {
+    alert("Selecione o mês de referência.");
+
+    return;
+  }
+
+  // validacao do valor
+
+  if (valorInput.value === "" || isNaN(valor)) {
+    alert("Digite um valor válido.");
+
+    return;
+  }
 
   if (valor <= 0) {
     alert("O valor deve ser maior que zero.");
@@ -291,14 +425,28 @@ formFinanceiro.addEventListener("submit", async function (evento) {
     return;
   }
 
-  if (mes === "") {
-    alert("Selecione o mes de referencia.");
+  if (valor > 100000) {
+    alert("O valor informado é muito alto.");
 
     return;
   }
 
+  // validacao do vencimento
+
   if (vencimento === "") {
     alert("Informe a data de vencimento.");
+
+    return;
+  }
+
+  const hoje = new Date();
+
+  hoje.setHours(0, 0, 0, 0);
+
+  const dataVencimento = new Date(vencimento + "T00:00:00");
+
+  if (dataVencimento < hoje) {
+    alert("A data de vencimento não pode ser anterior à data atual.");
 
     return;
   }
@@ -324,7 +472,9 @@ formFinanceiro.addEventListener("submit", async function (evento) {
     alert("Erro ao registrar boleto.");
   }
 });
-// listar financeiro
+
+//listar financeiro
+
 async function carregarFinanceiro() {
   try {
     listaFinanceiro.innerHTML = "";
@@ -350,17 +500,11 @@ async function carregarFinanceiro() {
       }
 
       linha.innerHTML = `
-
                 <td>${registro.aluno}</td>
-
                 <td>${registro.mes}</td>
-
                 <td>${valorFormatado}</td>
-
                 <td>${dataFormatada}</td>
-
                 <td>${registro.status}</td>
-
             `;
 
       listaFinanceiro.appendChild(linha);
@@ -369,4 +513,9 @@ async function carregarFinanceiro() {
     console.error(erro);
   }
 }
+//carregamento inicial
+carregarUsuarios();
+
+carregarNotas();
+
 carregarFinanceiro();

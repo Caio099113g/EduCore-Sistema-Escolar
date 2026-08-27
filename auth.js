@@ -9,10 +9,16 @@ import {
   doc,
   setDoc,
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
-//validar senha
+
+// validar senha
+
 function validarSenha(senha) {
   if (senha.length < 8) {
     return "A senha deve ter pelo menos 8 caracteres.";
+  }
+
+  if (senha.length > 32) {
+    return "A senha deve ter no máximo 32 caracteres.";
   }
 
   if (/^\d+$/.test(senha)) {
@@ -58,7 +64,7 @@ function validarSenha(senha) {
 
   return null;
 }
-// formulario com cadastro
+// formulario de cadastro
 const formCadastro = document.getElementById("form-cadastro");
 
 formCadastro.addEventListener("submit", async function (evento) {
@@ -75,19 +81,37 @@ formCadastro.addEventListener("submit", async function (evento) {
   const mensagem = document.getElementById("mensagem-cadastro");
 
   mensagem.textContent = "";
-
+  // validacao do nome
   if (nome === "") {
     mensagem.textContent = "Digite o nome.";
 
     return;
   }
 
+  if (nome.length > 60) {
+    mensagem.textContent = "O nome não pode ter mais de 60 caracteres.";
+
+    return;
+  }
+  // validacao do email
+  if (email === "") {
+    mensagem.textContent = "Digite o e-mail.";
+
+    return;
+  }
+
+  if (email.length > 100) {
+    mensagem.textContent = "O e-mail não pode ter mais de 100 caracteres.";
+
+    return;
+  }
+  // validacao do tipo de usuario
   if (tipo === "") {
     mensagem.textContent = "Escolha o tipo de usuário.";
 
     return;
   }
-
+  // validacao da senha
   const erroSenha = validarSenha(senha);
 
   if (erroSenha !== null) {
@@ -95,7 +119,7 @@ formCadastro.addEventListener("submit", async function (evento) {
 
     return;
   }
-
+  // cadastro do fire
   try {
     const usuario = await createUserWithEmailAndPassword(auth, email, senha);
 
@@ -122,7 +146,7 @@ formCadastro.addEventListener("submit", async function (evento) {
     }
   }
 });
-// formulario login
+// formulario de login
 const formLogin = document.getElementById("form-login");
 
 formLogin.addEventListener("submit", async function (evento) {
@@ -135,7 +159,31 @@ formLogin.addEventListener("submit", async function (evento) {
   const mensagem = document.getElementById("mensagem-login");
 
   mensagem.textContent = "";
+  // validacao do email
+  if (email === "") {
+    mensagem.textContent = "Digite o e-mail.";
 
+    return;
+  }
+
+  if (email.length > 100) {
+    mensagem.textContent = "E-mail inválido.";
+
+    return;
+  }
+  // validacao da senha
+  if (senha === "") {
+    mensagem.textContent = "Digite a senha.";
+
+    return;
+  }
+
+  if (senha.length > 32) {
+    mensagem.textContent = "Senha inválida.";
+
+    return;
+  }
+  // login do fire
   try {
     await signInWithEmailAndPassword(auth, email, senha);
 
